@@ -139,20 +139,6 @@ export const SEEDS: Seed[] = [
     touches: 'reads cost and risk; will not open a terminal',
   },
   {
-    id: 'cogs',
-    title: 'The cost of goods',
-    audience: 'The finance seat: whoever signs the cost-of-goods number and cannot open the line item.',
-    assumes: 'You can read a profit-and-loss statement. Nothing about AI is assumed.',
-    teaches: [
-      'why three counts of the same spend is a measurement problem, not an argument',
-      'how the cost-of-goods statement convicts token spending that outruns the revenue it was bought for',
-      'what the missing instrument is — attribution — and what it does to a signature',
-    ],
-    entry: '/seeds/cogs',
-    rung: 0,
-    touches: 'reads cost and risk; will not open a terminal',
-  },
-  {
     id: 'twelve-factors',
     title: 'The twelve factors',
     audience: 'Someone who has never deployed software, and has to sound competent about it.',

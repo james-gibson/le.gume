@@ -187,7 +187,6 @@ const knownRoutes = new Set([
   '/',
   '/design',
   '/palette',
-  '/cogs',
   ...sections.map((s) => `/${s}`),
   ...contentFiles.map((f) => `/${relative('src/content', f).replace(/\.md$/, '')}`),
 ])

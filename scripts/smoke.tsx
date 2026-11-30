@@ -19,7 +19,6 @@ const routes = [
   '/',
   '/design',
   '/palette',
-  '/cogs',
   ...PAGES.map((page) => `/${page.section}/${page.slug}`),
   '/this-route-does-not-exist',
 ]

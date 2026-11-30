@@ -10,10 +10,6 @@ import {
 } from 'fancy-ui-react'
 import { MotionBeam, MotionReveal, MotionTicker, useMotion } from '../lib/motion'
 import { AgentHandoff, SITE_HANDOFF } from '../components/AgentHandoff'
-import { RetroBadge } from '../components/ui/retro-badge'
-import { RetroPlacard } from '../components/ui/retro-placard'
-import { RetroTable, RetroTableBody, RetroTableCell, RetroTableRow } from '../components/ui/retro-table'
-import { RetroWindow } from '../components/ui/retro-window'
 import { ISOTOPES, isotopeShortcut, unboundSlots } from '../lib/isotopes'
 import { usePageMeta } from '../lib/usePageMeta'
 
@@ -355,46 +351,6 @@ export function Design() {
           note={`Compound payload: isotope ${isotope.name} with every=weekly bound, repo and dict empty. An agent fetches the page, reads its Agent prompt, and asks for ${pending.map((s) => s.name).join(' and ')} before writing a workflow.`}
         />
       </div>
-
-      <section className="border-t border-line-soft py-10">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-semibold text-cream">The desk, in OS 9</h2>
-          <p className="font-mono text-xs text-muted">nostalgia-ui, vendored into src/components/ui</p>
-        </div>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-          The desk route renders a staged month-end as a Mac OS 9 desktop. The components are
-          vendored from the nostalgia-ui registry and used as shipped; the one departure is the
-          map, which is a plain SVG inside the OS 9 frame.
-        </p>
-        <div className="mt-6 rounded-2xl border border-line bg-surface/60 p-6 sm:p-8">
-          <RetroWindow
-            title="COGS_Nov2026_FINAL_v3.xlsx"
-            className="max-w-sm"
-            footer={<RetroPlacard>SUM: 7,279,350</RetroPlacard>}
-          >
-            <RetroTable className="w-full">
-              <RetroTableBody>
-                <RetroTableRow>
-                  <RetroTableCell>Inference tokens</RetroTableCell>
-                  <RetroTableCell className="text-right">1,897,600</RetroTableCell>
-                </RetroTableRow>
-                <RetroTableRow>
-                  <RetroTableCell>Total COGS</RetroTableCell>
-                  <RetroTableCell className="text-right">7,279,350</RetroTableCell>
-                </RetroTableRow>
-              </RetroTableBody>
-            </RetroTable>
-            <RetroBadge className="mt-3 bg-red-600 text-white">NOT SIGNED</RetroBadge>
-          </RetroWindow>
-        </div>
-        <p className="mt-3 text-sm text-muted">
-          Open the staged desk at{' '}
-          <Link to="/cogs" className="text-pulse underline decoration-pulse/30 underline-offset-4">
-            /cogs
-          </Link>
-          .
-        </p>
-      </section>
     </div>
   )
 }
