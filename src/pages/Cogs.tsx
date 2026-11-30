@@ -57,7 +57,7 @@ const NODES = [
 
 function MapView({ onClose }: { onClose: () => void }) {
   return (
-    <div className="relative flex-1 overflow-hidden bg-[#100d26]">
+    <div className="relative min-h-[600px] flex-1 overflow-hidden bg-[#100d26]">
       <div className="absolute left-4 top-3 text-[11px] tracking-wider text-[#7ab8ff]">
         The map — where every token goes
       </div>
@@ -145,11 +145,11 @@ export function Cogs() {
       <p className="mt-4 max-w-2xl text-lg leading-8 text-muted">
         A month-end close, staged on a working desktop. The vendor, the meter and the engineers
         each counted the same token bill; none of them agree, and the certification is due Sunday.
-        Double-click the broken icon.
+        Double-click the broken icon — or press <span className="text-cream">Open the map</span> on the desk.
       </p>
 
       <div className="mt-10 overflow-hidden rounded-2xl border border-line">
-        <RetroDesktop className="h-[640px] w-full">
+        <RetroDesktop className="h-auto min-h-[640px] w-full">
           <RetroDesktopMenuBar showClock={false}>
             <MenuItems />
           </RetroDesktopMenuBar>
@@ -157,119 +157,132 @@ export function Cogs() {
           {scene === 'map' ? (
             <MapView onClose={() => setScene('desk')} />
           ) : (
-            <RetroDesktopArea wallpaper="pattern">
-              <div className="absolute left-2 top-3 flex flex-col gap-1">
-                <RetroDesktopIcon icon={<RetroIconHardDrive />} label="Macintosh HD" />
-                <RetroDesktopIcon icon={<RetroIconFolder />} label="Invoices_Nov2026" />
-                <RetroDesktopIcon icon={<RetroIconDocument />} label="COGS_Nov2026_FINAL_v3.xlsx" />
-                <RetroDesktopIcon icon={<RetroIconDocument />} label="meter_export_nov.csv" />
-                <RetroDesktopIcon icon={<RetroIconDocument />} label="TechCrunch_1128.pdf" />
-                <RetroDesktopIcon icon={<RetroIconDocument />} label="budget_Q4_approved.pdf" />
-                <RetroDesktopIcon icon={<RetroIconTrash />} label="Trash" />
-                <RetroTooltip>
-                  <RetroTooltipTrigger>
-                    <RetroDesktopIcon
-                      icon={
-                        <span className="relative inline-block">
-                          <RetroIconAlert />
-                          <span className="absolute -right-1 -top-1 text-[10px] font-bold leading-none text-red-600">!</span>
-                        </span>
-                      }
-                      label="Attribution Map"
-                      onDoubleClick={() => setScene('dialog')}
-                    />
-                  </RetroTooltipTrigger>
-                  <RetroTooltipContent side="right">This item has not been produced.</RetroTooltipContent>
-                </RetroTooltip>
+            <RetroDesktopArea wallpaper="pattern" className="flex flex-col gap-3 p-3">
+              {/* Main region: icon column | workpaper | right column */}
+              <div className="grid gap-3 md:grid-cols-[100px_minmax(0,1fr)] xl:grid-cols-[100px_minmax(0,1fr)_minmax(0,300px)]">
+                {/* Left icon column (wraps on narrow screens, stacks on md+) */}
+                <div className="flex flex-row flex-wrap content-start items-start justify-start gap-x-2 gap-y-1 md:flex-col md:gap-1.5">
+                  <RetroDesktopIcon icon={<RetroIconHardDrive />} label="Macintosh HD" />
+                  <RetroDesktopIcon icon={<RetroIconFolder />} label="Invoices…" />
+                  <RetroDesktopIcon icon={<RetroIconDocument />} label="COGS…xlsx" />
+                  <RetroDesktopIcon icon={<RetroIconDocument />} label="meter…csv" />
+                  <RetroDesktopIcon icon={<RetroIconDocument />} label="TechCrunch…" />
+                  <RetroDesktopIcon icon={<RetroIconDocument />} label="budget…pdf" />
+                  <RetroDesktopIcon icon={<RetroIconTrash />} label="Trash" />
+                  <RetroTooltip>
+                    <RetroTooltipTrigger>
+                      <RetroDesktopIcon
+                        icon={
+                          <span className="relative inline-block">
+                            <RetroIconAlert />
+                            <span className="absolute -right-1 -top-1 text-[10px] font-bold leading-none text-red-600">!</span>
+                          </span>
+                        }
+                        label="Attribution Map"
+                        onSelect={() => setScene('dialog')}
+                        onDoubleClick={() => setScene('dialog')}
+                      />
+                    </RetroTooltipTrigger>
+                    <RetroTooltipContent side="right">This item has not been produced.</RetroTooltipContent>
+                  </RetroTooltip>
+                </div>
+
+                {/* Center workpaper */}
+                <RetroWindow
+                  title="COGS_Nov2026_FINAL_v3.xlsx"
+                  className="min-w-0 self-start"
+                  contentClassName="p-0"
+                >
+                  <div className={`flex items-end gap-1 border-b border-os9-black bg-os9-gray-300 px-1 pt-1 ${HEAD} text-[10px]`}>
+                    <span className="border border-b-0 border-os9-black bg-os9-gray-200 px-2 py-0.5">Devices</span>
+                    <span className="border border-b-0 border-os9-black bg-os9-gray-200 px-2 py-0.5">AI Service</span>
+                    <span className="border border-b-0 border-os9-black bg-os9-gray-200 px-2 py-0.5">Oct vs Nov</span>
+                  </div>
+                  <RetroTable className="w-full">
+                    <RetroTableBody>
+                      {WORKPAPER.map((row) => (
+                        <RetroTableRow key={row.label} className={row.warn ? 'bg-[#ffffcc]' : undefined}>
+                          <RetroTableCell className={`${MONO} whitespace-normal text-[10px] ${row.strong ? 'font-bold' : ''}`}>{row.label}</RetroTableCell>
+                          <RetroTableCell className={`${MONO} whitespace-nowrap text-right text-[10px] ${row.strong ? 'font-bold' : ''}`}>{row.value}</RetroTableCell>
+                        </RetroTableRow>
+                      ))}
+                    </RetroTableBody>
+                  </RetroTable>
+                  <div className={`border-t border-os9-black bg-[#ffffcc] px-2 py-1 ${MONO} text-[10px] text-os9-black`}>
+                    tokens +9.1% vs revenue +2.0% — 157,600 ÷ 140,000 = 1.13
+                  </div>
+                </RetroWindow>
+
+                {/* Right column: legal pad + suspects */}
+                <div className="hidden flex-col gap-3 xl:flex">
+                  <RetroWindow
+                    title="Legal pad"
+                    contentClassName="p-0"
+                    footer={<RetroPlacard>229,460 × 12 = 2,753,520</RetroPlacard>}
+                  >
+                    <RetroTable className="w-full">
+                      <RetroTableBody>
+                        <RetroTableRow>
+                          <RetroTableCell className={`${MONO} whitespace-normal text-[10px]`}>vendor invoice</RetroTableCell>
+                          <RetroTableCell className={`${MONO} whitespace-nowrap text-right text-[10px] font-bold`}>246.5M</RetroTableCell>
+                          <RetroTableCell className={`${MONO} whitespace-nowrap text-right text-[10px]`}>1,897,600</RetroTableCell>
+                        </RetroTableRow>
+                        <RetroTableRow>
+                          <RetroTableCell className={`${MONO} whitespace-normal text-[10px]`}>internal meter</RetroTableCell>
+                          <RetroTableCell className={`${MONO} whitespace-nowrap text-right text-[10px] font-bold`}>237.8M</RetroTableCell>
+                          <RetroTableCell className={`${MONO} whitespace-nowrap text-right text-[10px]`}>1,831,060</RetroTableCell>
+                        </RetroTableRow>
+                        <RetroTableRow>
+                          <RetroTableCell className={`${MONO} whitespace-normal text-[10px]`}>engineering</RetroTableCell>
+                          <RetroTableCell className={`${MONO} whitespace-nowrap text-right text-[10px] font-bold`}>~200M</RetroTableCell>
+                          <RetroTableCell className={`${MONO} whitespace-nowrap text-right text-[10px]`}>—</RetroTableCell>
+                        </RetroTableRow>
+                        <RetroTableRow className="border-b-2 border-os9-azul">
+                          <RetroTableCell className={`${MONO} whitespace-normal text-[10px] text-os9-azul`}>unaccounted</RetroTableCell>
+                          <RetroTableCell className={`${MONO} whitespace-nowrap text-right text-[10px] font-bold text-os9-azul`}>29.8M</RetroTableCell>
+                          <RetroTableCell className={`${MONO} whitespace-nowrap text-right text-[10px] text-os9-azul`}>229,460</RetroTableCell>
+                        </RetroTableRow>
+                      </RetroTableBody>
+                    </RetroTable>
+                  </RetroWindow>
+
+                  <RetroWindow title="The suspects" contentClassName="p-0">
+                    <div className={`space-y-2 px-2 py-2 ${MONO} text-[10px]`}>
+                      <div className="border border-os9-black bg-os9-white px-2 py-1">
+                        <span className="font-bold">TechCrunch</span> — “trained to sabotage work”
+                        <span className="block text-red-600">SABOTAGE?</span>
+                      </div>
+                      <div className="border border-os9-black bg-os9-white px-2 py-1">
+                        <span className="font-bold">Business Insider</span> — “hard to draw a line…”
+                        <span className="block text-red-600">then WHY is it in my COGS??</span>
+                      </div>
+                    </div>
+                  </RetroWindow>
+                </div>
               </div>
 
-              <RetroWindow
-                title="COGS_Nov2026_FINAL_v3.xlsx"
-                className="absolute left-[180px] top-[20px] w-[350px]"
-                contentClassName="p-0"
-              >
-                <div className={`flex items-end gap-1 border-b border-os9-black bg-os9-gray-300 px-1 pt-1 ${HEAD} text-[10px]`}>
-                  <span className="border border-b-0 border-os9-black bg-os9-gray-200 px-2 py-0.5">Devices</span>
-                  <span className="border border-b-0 border-os9-black bg-os9-gray-200 px-2 py-0.5">AI Service</span>
-                  <span className="border border-b-0 border-os9-black bg-os9-gray-200 px-2 py-0.5">Oct vs Nov</span>
-                </div>
-                <RetroTable className="w-full">
-                  <RetroTableBody>
-                    {WORKPAPER.map((row) => (
-                      <RetroTableRow key={row.label} className={row.warn ? 'bg-[#ffffcc]' : undefined}>
-                        <RetroTableCell className={`${MONO} text-[10px] ${row.strong ? 'font-bold' : ''}`}>{row.label}</RetroTableCell>
-                        <RetroTableCell className={`${MONO} text-right text-[10px] ${row.strong ? 'font-bold' : ''}`}>{row.value}</RetroTableCell>
-                      </RetroTableRow>
-                    ))}
-                  </RetroTableBody>
-                </RetroTable>
-                <div className={`border-t border-os9-black bg-[#ffffcc] px-2 py-1 ${MONO} text-[10px] text-os9-black`}>
-                  tokens +9.1% vs revenue +2.0% — 157,600 ÷ 140,000 = 1.13
-                </div>
-              </RetroWindow>
-
-              <RetroWindow
-                title="Legal pad"
-                className="absolute right-[150px] top-[30px] z-10 w-[280px]"
-                contentClassName="p-0"
-                footer={<RetroPlacard>229,460 × 12 = 2,753,520</RetroPlacard>}
-              >
-                <RetroTable className="w-full">
-                  <RetroTableBody>
-                    <RetroTableRow>
-                      <RetroTableCell className={`${MONO} text-[10px]`}>the vendor invoice</RetroTableCell>
-                      <RetroTableCell className={`${MONO} text-right text-[10px] font-bold`}>246.5M</RetroTableCell>
-                      <RetroTableCell className={`${MONO} text-right text-[10px]`}>1,897,600</RetroTableCell>
-                    </RetroTableRow>
-                    <RetroTableRow>
-                      <RetroTableCell className={`${MONO} text-[10px]`}>the internal meter</RetroTableCell>
-                      <RetroTableCell className={`${MONO} text-right text-[10px] font-bold`}>237.8M</RetroTableCell>
-                      <RetroTableCell className={`${MONO} text-right text-[10px]`}>1,831,060</RetroTableCell>
-                    </RetroTableRow>
-                    <RetroTableRow>
-                      <RetroTableCell className={`${MONO} text-[10px]`}>engineering</RetroTableCell>
-                      <RetroTableCell className={`${MONO} text-right text-[10px] font-bold`}>~200M</RetroTableCell>
-                      <RetroTableCell className={`${MONO} text-right text-[10px]`}>—</RetroTableCell>
-                    </RetroTableRow>
-                    <RetroTableRow className="border-b-2 border-os9-azul">
-                      <RetroTableCell className={`${MONO} text-[10px] text-os9-azul`}>unaccounted</RetroTableCell>
-                      <RetroTableCell className={`${MONO} text-right text-[10px] font-bold text-os9-azul`}>29.8M</RetroTableCell>
-                      <RetroTableCell className={`${MONO} text-right text-[10px] text-os9-azul`}>229,460</RetroTableCell>
-                    </RetroTableRow>
-                  </RetroTableBody>
-                </RetroTable>
-              </RetroWindow>
-
-              <RetroWindow title="The suspects" className="absolute bottom-[70px] left-[190px] w-[320px]" contentClassName="p-0">
-                <div className={`space-y-2 px-2 py-2 ${MONO} text-[10px]`}>
-                  <div className="border border-os9-black bg-os9-white px-2 py-1">
-                    <span className="font-bold">TechCrunch</span> — “trained to sabotage work”
-                    <span className="block text-red-600">SABOTAGE?</span>
+              {/* Bottom row: certification + control strip */}
+              <div className="flex flex-wrap items-end justify-between gap-3 border-t border-os9-gray-500 pt-3">
+                <RetroWindow title="302 — Certification" className="w-full max-w-[360px]">
+                  <div className={`space-y-2 ${MONO} text-[10px]`}>
+                    <RetroBadge className="bg-red-600 text-white">NOT SIGNED</RetroBadge>
+                    <p className="m-0">☐ Reconcile invoice to meter — FAILED (Δ 8.7M)</p>
+                    <p className="m-0">☐ Attribute consumption — FAILED (21.1M untagged)</p>
+                    <p className="m-0">☑ Variance review — 18.6% over, note required</p>
+                    <p className="m-0 pt-1 font-bold">due Nov 30, 23:59</p>
                   </div>
-                  <div className="border border-os9-black bg-os9-white px-2 py-1">
-                    <span className="font-bold">Business Insider</span> — “hard to draw a line…”
-                    <span className="block text-red-600">then WHY is it in my COGS??</span>
-                  </div>
+                </RetroWindow>
+                <div className="flex items-center gap-3">
+                  <RetroButton isDefault onClick={() => setScene('map')}>Open the map</RetroButton>
+                  <RetroControlStrip>
+                    <RetroControlStripModule icon={<RetroIconNetwork />} label="Network" text="VPN" />
+                    <RetroControlStripModule icon={<RetroIconPreferences />} label="Battery" text="14%" />
+                    <RetroControlStripModule icon={<RetroIconDocument />} label="Clock" text="3:47 PM" />
+                  </RetroControlStrip>
                 </div>
-              </RetroWindow>
-
-              <RetroWindow title="302 — Certification" className="absolute bottom-[80px] right-[160px] z-10 w-[250px]">
-                <div className={`space-y-2 ${MONO} text-[10px]`}>
-                  <RetroBadge className="bg-red-600 text-white">NOT SIGNED</RetroBadge>
-                  <p className="m-0">☐ Reconcile invoice to meter — FAILED (Δ 8.7M)</p>
-                  <p className="m-0">☐ Attribute consumption — FAILED (21.1M untagged)</p>
-                  <p className="m-0">☑ Variance review — 18.6% over, note required</p>
-                  <p className="m-0 pt-1 font-bold">due Nov 30, 23:59</p>
-                </div>
-              </RetroWindow>
+              </div>
             </RetroDesktopArea>
           )}
-
-          <RetroControlStrip className="absolute bottom-2 left-2 z-20">
-            <RetroControlStripModule icon={<RetroIconNetwork />} label="Network" text="VPN" />
-            <RetroControlStripModule icon={<RetroIconPreferences />} label="Battery" text="14%" />
-            <RetroControlStripModule icon={<RetroIconDocument />} label="Clock" text="3:47 PM" />
-          </RetroControlStrip>
         </RetroDesktop>
 
         <RetroAlertDialog
@@ -292,7 +305,7 @@ export function Cogs() {
               <RetroAlertDialogCancel>Cancel</RetroAlertDialogCancel>
               <RetroAlertDialogAction onClick={() => setScene('map')}>Make it</RetroAlertDialogAction>
             </RetroAlertDialogFooter>
-            
+
           </RetroAlertDialogContent>
         </RetroAlertDialog>
       </div>

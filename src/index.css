@@ -189,6 +189,18 @@ article blockquote {
   --os9-azul: #333399;
   --os9-lavender: #ccccff;
   --os9-focus: #6666cc;
+  --color-os9-black: var(--os9-black);
+  --color-os9-white: var(--os9-white);
+  --color-os9-gray-200: var(--os9-gray-200);
+  --color-os9-gray-300: var(--os9-gray-300);
+  --color-os9-gray-400: var(--os9-gray-400);
+  --color-os9-gray-500: var(--os9-gray-500);
+  --color-os9-gray-600: var(--os9-gray-600);
+  --color-os9-gray-700: var(--os9-gray-700);
+  --color-os9-gray-800: var(--os9-gray-800);
+  --color-os9-azul: var(--os9-azul);
+  --color-os9-lavender: var(--os9-lavender);
+  --color-os9-focus: var(--os9-focus);
   --os9-shadow-raised: inset 1px 1px 0 var(--os9-white), inset -1px -1px 0 var(--os9-gray-700);
   --os9-shadow-pressed: inset 1px 1px 0 var(--os9-gray-700), inset -1px -1px 0 var(--os9-white);
   --os9-shadow-inset: inset 1px 1px 0 var(--os9-gray-700), inset -1px -1px 0 var(--os9-white);
