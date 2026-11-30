@@ -19,13 +19,18 @@
     "overflow": "node scripts/overflow.mjs"
   },
   "dependencies": {
+    "@ui-sdk/core": "^0.1.0-beta.1",
+    "@ui-sdk/react": "^0.1.0-beta.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "fancy-ui-react": "0.7.0",
     "qrcode.react": "^4.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "10.1.0",
     "react-router-dom": "7.18.5",
-    "remark-gfm": "4.0.1"
+    "remark-gfm": "4.0.1",
+    "tailwind-merge": "^3.7.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
