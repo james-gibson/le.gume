@@ -21,6 +21,8 @@ that you have written a runbook, or hated one. The entrance is
 - **A whole system** — [Silverskin](/isotopes/silverskin), the documentation site as an isotope.
 - **A compound** — [Cornichon](/isotopes/cornichon), a recurring job with three slots, a working
   kit in `examples/cornichon/`, and the recurrence logic that stops it becoming noise.
+- **A primitive** — [Pearl](/isotopes/pearl), the `42i` reading: one request, two anchors, and the
+  invariant that says whether the rotation is uniform.
 - **Shortcuts** — a QR code that carries the isotope and the slots already decided.
 
 ## Why it is shaped this way

@@ -54,6 +54,30 @@ export const ISOTOPES: Isotope[] = [
     ],
     presumes: ['github-actions', 'node-22', 'cspell-8', 'issues-write'],
   },
+  {
+    name: 'pearl',
+    title: 'Pearl — recompute a 42i position from one reading',
+    summary:
+      'One request, two anchors, and the rotation between them; the invariant is 42√2 and the tool says whether it is uniform.',
+    slots: [
+      {
+        name: 'anchor',
+        question: 'Which anchor is the reference: 42 (proven consensus) or 42i (working hypothesis)?',
+        example: '42',
+      },
+      {
+        name: 'probe',
+        question: 'Which node string should the reading be taken at?',
+        example: 'root',
+      },
+      {
+        name: 'charges',
+        question: 'Which ±1 plane labels does the reading use?',
+        example: '1,-1',
+      },
+    ],
+    presumes: ['go-1.23', 'isotope-repo', 'stdin-json', 'no-network', 'no-write'],
+  },
 ]
 
 export function isotopeShortcut(

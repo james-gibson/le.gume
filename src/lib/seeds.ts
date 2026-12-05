@@ -168,6 +168,23 @@ export const SEEDS: Seed[] = [
     touches: 'reads concepts; will not deploy anything',
   },
   {
+    id: '42i',
+    title: 'The 42i coordinate',
+    audience:
+      'Someone handed a formalism and asked whether it proves the Riemann hypothesis — or asked to formalise it.',
+    assumes:
+      'Comfort with complex analysis and the statement of RH. No willingness to deploy anything.',
+    teaches: [
+      'what 42i measures, and why the anchor is a choice',
+      'which parts of the Riemann framing are defined, which are conventions, and which are open',
+      'why a falsification harness is not a proof',
+      'what must be discharged before the conditional theorem becomes a theorem',
+    ],
+    entry: '/docs/42i',
+    rung: 1,
+    touches: 'reads concepts; will not deploy anything',
+  },
+  {
     id: 'starter',
     title: 'The starter',
     audience: 'An engineer who needs a documentation site they can still run in two years.',

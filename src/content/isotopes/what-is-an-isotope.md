@@ -151,9 +151,10 @@ short enough to scan, complete after one fetch.
 
 ## The collection
 
-Two so far. [Silverskin](/isotopes/silverskin) is the site you are reading: whole, self-contained,
+Three so far. [Silverskin](/isotopes/silverskin) is the site you are reading: whole, self-contained,
 the base of the plate. [Cornichon](/isotopes/cornichon) is the first compound — a small recurring
-check with three slots.
+check with three slots. [Pearl](/isotopes/pearl) is the single primitive: one reading, two anchors,
+and an invariant that says whether the rotation is uniform.
 
 Each new isotope is one page and one name from the shelf. Each page is derived from something that
 actually runs — the same rule the rest of this site follows, applied to the catalogue itself.
