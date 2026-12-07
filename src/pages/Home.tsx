@@ -5,7 +5,6 @@ import {
   Button,
   CopyButton,
   GradientButton,
-  Marquee,
   RainbowButton,
 } from 'fancy-ui-react'
 import { PAGES, SECTIONS, pagesIn } from '../lib/content'
@@ -14,6 +13,12 @@ import { usePageMeta } from '../lib/usePageMeta'
 
 const base = import.meta.env.BASE_URL
 const INSTALL = 'git clone https://github.com/james-gibson/le.gume my-site\ncd my-site && npm install && npm run dev'
+const HOUSE_PHRASES = [
+  'project seeds',
+  'nuts and bolts',
+  'peas in a pod',
+  'the guide spills the beans',
+]
 
 export function Home() {
   usePageMeta(undefined, 'A documentation site that documents itself: content model, routing, deploy and design system in one small stack.')
@@ -164,23 +169,14 @@ export function Home() {
       </section>
 
       <section className="overflow-hidden border-y border-line/70 bg-surface/40 py-6">
-        {still ? (
-          <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-2">
-            {['project seeds', 'nuts and bolts', 'peas in a pod', 'the guide spills the beans'].map((phrase) => (
-              <span key={phrase} className="text-xs tracking-[0.24em] text-muted uppercase">
-                {phrase}
-              </span>
-            ))}
-          </div>
-        ) : (
-          <Marquee repeat={3} speed={0.8} fade pauseOnHover>
-            {['project seeds', 'nuts and bolts', 'peas in a pod', 'the guide spills the beans'].map((phrase) => (
-              <span key={phrase} className="mx-7 text-xs tracking-[0.24em] text-muted uppercase">
-                {phrase}
-              </span>
-            ))}
-          </Marquee>
-        )}
+        <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-2">
+          {HOUSE_PHRASES.map((phrase, index) => (
+            <span key={phrase} className="text-xs tracking-[0.24em] text-muted uppercase">
+              {phrase}
+              {index < HOUSE_PHRASES.length - 1 ? ' ' : ''}
+            </span>
+          ))}
+        </div>
       </section>
 
       <section className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
@@ -199,8 +195,9 @@ export function Home() {
               broken, and the build says so before a reader ever sees it.
             </p>
             <p className="mt-4 text-sm text-muted">
-              The motion comes from fancy-ui: border beams, reveal-on-scroll, a number ticker, a
-              marquee. Whimsy in service of a serious point — the site is the demo.
+              The motion comes from fancy-ui: border beams, reveal-on-scroll, and the ticker and
+              marquee demonstrated on the design page. Whimsy in service of a serious point — the
+              site is the demo.
             </p>
           </div>
 
