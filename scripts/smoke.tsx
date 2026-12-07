@@ -68,6 +68,31 @@ for (const fact of [
   }
 }
 
+/**
+ * The phrase strip used to be a three-track marquee. The repeated tracks were
+ * in the document, so a text extraction said the same phrase three times and
+ * joined adjacent phrases into one token. These are house phrases, not
+ * decoration: one readable copy is the whole claim.
+ */
+const homeText = homeHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+const housePhrases = [
+  'project seeds',
+  'nuts and bolts',
+  'peas in a pod',
+  'the guide spills the beans',
+]
+for (const phrase of housePhrases) {
+  const count = homeText.split(phrase).length - 1
+  if (count !== 1) {
+    failures += 1
+    console.error(
+      `FAIL  /                                  "${phrase}" rendered ${count} times, expected 1`,
+    )
+  } else {
+    console.log(`  ok  /                                  "${phrase}" rendered once`)
+  }
+}
+
 console.log(
   failures
     ? `\nsmoke: ${failures} of ${routes.length} routes failed`
