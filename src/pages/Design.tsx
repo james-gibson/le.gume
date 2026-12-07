@@ -209,14 +209,14 @@ export function Design() {
           props="value · duration"
           note={
             <>
-              Counts up when a stat scrolls into view. The homepage uses it for three real
-              numbers, not decoration.
+              Counts up when a stat scrolls into view. The homepage renders its three real
+              numbers at build time; this catalogue sample is the animated form.
             </>
           }
         >
           <div className="flex flex-wrap gap-10">
             <p className="font-mono text-3xl text-cream">
-              <MotionTicker value={156} />
+              <MotionTicker value={156} animate />
               <span className="ml-2 text-sm text-muted">components in the library</span>
             </p>
           </div>

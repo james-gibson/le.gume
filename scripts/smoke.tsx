@@ -13,7 +13,7 @@
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { App } from '../src/App'
-import { PAGES } from '../src/lib/content'
+import { PAGES, SECTIONS } from '../src/lib/content'
 
 const routes = [
   '/',
@@ -24,6 +24,7 @@ const routes = [
 ]
 
 let failures = 0
+let homeHtml = ''
 
 for (const route of routes) {
   try {
@@ -32,6 +33,7 @@ for (const route of routes) {
         <App />
       </MemoryRouter>,
     )
+    if (route === '/') homeHtml = html
     const heading = /<h1[^>]*>([\s\S]*?)<\/h1>/i
       .exec(html)?.[1]
       .replace(/<[^>]+>/g, ' ')
@@ -42,6 +44,27 @@ for (const route of routes) {
   } catch (error) {
     failures += 1
     console.error(`FAIL  ${route.padEnd(34)} ${(error as Error).message}`)
+  }
+}
+
+/**
+ * The MotionTicker used to render `0` into the server output and count up
+ * after hydration. These are claims on the front page, not decoration: they
+ * must be present before a script runs.
+ */
+for (const fact of [
+  { label: 'Pages', value: PAGES.length },
+  { label: 'Sections', value: SECTIONS.length },
+  { label: 'Dependencies', value: 7 },
+]) {
+  const rendered = `data-rendered-value="${fact.value}"`
+  if (!homeHtml.includes(rendered)) {
+    failures += 1
+    console.error(
+      `FAIL  /                                  ${fact.label} missing rendered value ${fact.value}`,
+    )
+  } else {
+    console.log(`  ok  /                                  ${fact.label} rendered as ${fact.value}`)
   }
 }
 
