@@ -41,6 +41,13 @@ loses nothing.
 3. Have someone check whether each sentence could be false. If it cannot be checked, cut it.
 4. Do not import the legume titles into a project where they would need explaining.
 
+## Instructions for an agent
+
+Read [The hard parts](/writing/the-hard-parts) and
+[Boring is a feature](/writing/boring-is-a-feature) in that order. Then name the one
+sentence on this page you could falsify, and say what evidence would make it false. Do
+not treat the house names as facts about this project.
+
 ## What it costs to host
 
 - **More work per sentence.** A claim takes a minute; a receipt takes research.
