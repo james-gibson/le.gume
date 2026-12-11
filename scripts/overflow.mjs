@@ -23,6 +23,12 @@
  *           or a `<pre>` line that long, which cannot wrap without CSS.
  *   OVF-04  an inline `style` on a rendered element carries a literal width
  *           > 320px
+ *   OVF-05  rendered prose carries a run of 35+ characters with no whitespace
+ *           (an unbreakable token) and no in-use stylesheet rule declares a
+ *           wrapping property for the element it lands in. An unbreakable token
+ *           grows its line box and the page with it; a declaration is what makes
+ *           it wrap, so the finding names the missing declaration rather than
+ *           the text (le.gume#4)
  *
  * There is no waiver list, and that is deliberate: an override is a decision
  * about a *design* (zaphood is allowed to be a marquee), but a horizontal
@@ -145,6 +151,11 @@ const subjectOf = (selector) => {
 const scrollClasses = new Set()
 const scrollTags = new Set()
 
+/** Classes and tags on an element whose text wraps (OVF-05's exemption). */
+const wrapClasses = new Set()
+const wrapTags = new Set()
+const WRAP = /overflow-wrap\s*:\s*(anywhere|break-word)|word-break\s*:\s*break-(all|word)/
+
 for (const file of css) {
   for (const rule of cssRules(await readFile(file, 'utf8'))) {
     if (rule.conditional) continue
@@ -152,6 +163,11 @@ for (const file of css) {
       const subject = subjectOf(rule.selector)
       for (const name of subject.classes) scrollClasses.add(name)
       for (const tag of subject.tags) scrollTags.add(tag)
+    }
+    if (WRAP.test(rule.body)) {
+      const subject = subjectOf(rule.selector)
+      for (const name of subject.classes) wrapClasses.add(name)
+      for (const tag of subject.tags) wrapTags.add(tag)
     }
     if (!rule.selector) continue
     // --- OVF-02 ----------------------------------------------------------
@@ -213,9 +229,33 @@ for (const [file, text] of shells) {
   // --- OVF-03 --------------------------------------------------------------
   const styled = /<link[^>]+rel=["']?stylesheet/i.test(text)
   const stack = []
+  let textEnd = 0
   for (const match of tagStream(text)) {
     const [, closing, tag, attributes] = match
     const name = tag.toLowerCase()
+
+    // --- OVF-05 ------------------------------------------------------------
+    // Text between the previous tag and this one sits in the stack as it stood.
+    // A wrapping declaration on any ancestor (or on the element itself) is the
+    // exemption; pre/table/svg content is out of scope (pre cannot wrap and a
+    // scrolled table is already OVF-03's business).
+    const outside = stack.some((element) => ['pre', 'table', 'svg'].includes(element.tag))
+    const wraps = stack.some(
+      (element) =>
+        wrapTags.has(element.tag) ||
+        [...((/class="([^"]*)"/.exec(element.attributes) ?? [])[1] ?? '').split(/\s+/).filter(Boolean)].some(
+          (name) => wrapClasses.has(name),
+        ),
+    )
+    if (!outside && !wraps) {
+      for (const run of text.slice(textEnd, match.index ?? 0).matchAll(/[^\s<>{}"]{35,}/g)) {
+        fail(
+          'OVF-05',
+          `${short} has a ${run[0].length}-character run with no wrap rule: "${run[0].slice(0, 48)}"`,
+        )
+      }
+    }
+    textEnd = (match.index ?? 0) + match[0].length
     if (closing) {
       const at = stack.map((element) => element.tag).lastIndexOf(name)
       if (at !== -1) stack.length = at
