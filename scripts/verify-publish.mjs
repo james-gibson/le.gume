@@ -500,6 +500,32 @@ if (!rulesFile) {
     if (!rulesFile.includes(`${id}:`)) fail('rules', `dist/rules.md does not define ${id}`)
   }
   if (!/^version: \S+/m.test(rulesFile)) fail('rules', 'dist/rules.md has no version line')
+
+  // The page that teaches the file states its size and quotes one rule. Both
+  // are derived facts, so assert them against the file the build just wrote:
+  // adding a rule cannot leave the page teaching the old contract (#11).
+  const publishedRules = [...rulesFile.matchAll(/^- RULES-\d+: .+$/gm)].map((m) => m[0])
+  const upstreamPage = await readText('src/content/docs/upstream-isotopes.md').catch(() => '')
+  if (!upstreamPage) {
+    fail('rules', 'src/content/docs/upstream-isotopes.md is missing; the page a child reads about rules.md has to exist')
+  } else {
+    const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 }
+    const stated = /a version line and (\w+) rules with stable ids/.exec(upstreamPage)
+    if (!stated) {
+      fail('rules', 'upstream-isotopes.md no longer states how many rules rules.md publishes; the count is checked against the file')
+    } else {
+      const raw = stated[1].toLowerCase()
+      const statedCount = /^\d+$/.test(raw) ? Number(raw) : NUMBER_WORDS[raw]
+      if (statedCount !== publishedRules.length) {
+        fail('rules', `upstream-isotopes.md says ${stated[1]} rules; dist/rules.md publishes ${publishedRules.length}`)
+      }
+    }
+    for (const quoted of upstreamPage.matchAll(/^- RULES-\d+: .+$/gm)) {
+      if (!rulesFile.includes(quoted[0])) {
+        fail('rules', `upstream-isotopes.md quotes "${quoted[0]}", which dist/rules.md does not publish`)
+      }
+    }
+  }
 }
 
 // --- 18. the publish workflow runs on the current LTS ---------------------
