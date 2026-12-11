@@ -13,6 +13,7 @@
  * Exit 1 on the first class of failure that is not merely advisory.
  */
 import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { access, readFile, readdir, stat } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 
@@ -497,9 +498,13 @@ const rulesFile = await readText('dist/rules.md').catch(() => '')
 if (!rulesFile) {
   fail('rules', 'dist/rules.md is missing — child seeds have nothing to defer to')
 } else {
-  for (let i = 1; i <= 10; i += 1) {
-    const id = `RULES-${String(i).padStart(2, '0')}`
-    if (!rulesFile.includes(`${id}:`)) fail('rules', `dist/rules.md does not define ${id}`)
+  // Ids drive the child's override matching, so a gap is a finding: the list
+  // must run 1..N with nothing missing, and the count is derived from the file
+  // rather than a constant that has to be edited with every rule.
+  const ruleIds = [...rulesFile.matchAll(/^- RULES-(\d+):/gm)].map((m) => Number(m[1])).sort((a, b) => a - b)
+  if (!ruleIds.length) fail('rules', 'dist/rules.md lists no rules')
+  if (ruleIds.some((id, i) => id !== i + 1)) {
+    fail('rules', `dist/rules.md ids are not 1..N contiguous: ${ruleIds.join(', ')}`)
   }
   if (!/^version: \S+/m.test(rulesFile)) fail('rules', 'dist/rules.md has no version line')
 
@@ -526,6 +531,41 @@ if (!rulesFile) {
       if (!rulesFile.includes(quoted[0])) {
         fail('rules', `upstream-isotopes.md quotes "${quoted[0]}", which dist/rules.md does not publish`)
       }
+    }
+  }
+}
+
+// --- 17b. seed.json: the gate files a child copied, with hashes -----------
+// A child cannot tell which gate scripts it is behind on, and the fix for a
+// gate (james-gibson/le.gume#1) cannot reach a seed. A hash list is the
+// channel; it is not a download, so nothing fetches executable code into a
+// build.
+const seedText = await readText(join(DIST, 'seed.json')).catch(() => '')
+if (!seedText) {
+  fail('seed', 'dist/seed.json is missing — a child cannot tell which gate files it is behind')
+} else {
+  let seed = null
+  try {
+    seed = JSON.parse(seedText)
+  } catch {
+    fail('seed', 'dist/seed.json is not JSON')
+  }
+  if (seed) {
+    const version = /^version: (\S+)$/m.exec(rulesFile)?.[1]
+    const count = (rulesFile.match(/^- RULES-\d+:/gm) ?? []).length
+    if (!seed.rules || seed.rules.version !== version) {
+      fail('seed', `seed.json rules.version ${JSON.stringify(seed.rules?.version)} does not match rules.md (${version})`)
+    }
+    if (!seed.rules || seed.rules.count !== count) {
+      fail('seed', `seed.json rules.count ${JSON.stringify(seed.rules?.count)} does not match rules.md (${count})`)
+    }
+    const gates = Object.entries(seed.gates ?? {})
+    if (!gates.length) fail('seed', 'seed.json lists no gate files')
+    for (const [path, want] of gates) {
+      const got = createHash('sha256')
+        .update(await readFile(path).catch(() => ''))
+        .digest('hex')
+      if (got !== want) fail('seed', `seed.json lists ${path} with a hash that does not match the file`)
     }
   }
 }

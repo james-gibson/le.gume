@@ -128,6 +128,26 @@ packaging the improvement as an isotope and proposing it upstream**, not leave i
 The rule is enforced by this file existing and by `scripts/verify-publish.mjs` refusing a build where
 it has been deleted. It is a norm with a check on its existence, not a mechanism.
 
+## Follow along on your own cycle
+
+`/rules.md` is generated and carries a `version:` that is a digest of the rule lines — it moves when
+a rule moves, not when the site deploys. A seed vendors the file and checks it on the release it
+already runs:
+
+- `npm run rules` (`sync-upstream.mjs --check`) before `npm run build`: compares the rule lines,
+  writes nothing, and exits non-zero naming the added or changed ids.
+- `npm run sync` repairs it; review the diff, commit, rebuild. Deliberately not inside
+  `npm run build` — the build stays reproducible from the checkout (factor 5).
+
+`/seed.json` lists the gate scripts a seed copied (`doomlint.mjs`, `contrast.mjs`, `a11y.mjs`,
+`overflow.mjs`, `rendered-extractability.mjs`, `verify-publish.mjs`) with their `sha256` at the
+build commit, so a seed can say which of its copies are behind. It is a hash list, not a
+download — nothing fetches executable code into a build.
+
+RULES-12 adds the seed's own record: a rotation ledger, its derived state published, and no
+publish on a gap, an unclosed cycle, or a rung of DEGRADED or worse. `le.railhead` is the
+reference implementation.
+
 ## Files that matter
 
 | Path | Role |

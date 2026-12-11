@@ -13,6 +13,7 @@
  *    hand-maintained, so an agent that reads it gets the real site.
  */
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { writeFile, mkdir, readdir, readFile, access, rm } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 // Identity is derived once from package.json; a child seed renames itself by
@@ -181,8 +182,17 @@ const RULES = [
   ['RULES-08', 'A child seed defers to these rules until it records a local override, with a reason.'],
   ['RULES-09', 'An ink that carries meaning is measured as it lands: after any alpha, against its ground, and against the ink it touches.'],
   ['RULES-10', 'The publish workflow, and the pages that teach it, use the current LTS Node and action majors that run on it; a deprecated action runtime is a build failure.'],
+  ['RULES-11', 'A seed checks its vendored rule list on every release and refuses to publish when it is behind; the parent moves version: only when a rule moves.'],
+  ['RULES-12', 'A seed keeps its own rotation record, publishes the derived state, and refuses to publish on a gap, an unclosed cycle, or a rung of DEGRADED or worse.'],
 ]
-const rulesVersion = commit ?? built
+// version: is the rules, not the commit. A content-only deploy must not move it,
+// or a child comparing versions false-alarms on every cycle; and a genuine rule
+// edit must move it even when the ids stay the same. Digest the id+text lines.
+const rulesDigest = createHash('sha256')
+  .update(RULES.map(([id, text]) => `${id}: ${text}`).join('\n'))
+  .digest('hex')
+  .slice(0, 12)
+const rulesVersion = rulesDigest
 await writeFile(
   join(DIST, 'rules.md'),
   [
@@ -197,6 +207,40 @@ await writeFile(
     ...RULES.map(([id, text]) => `- ${id}: ${text}`),
     '',
   ].join('\n'),
+  'utf8',
+)
+
+
+// --- seed.json: the gate files a child copied, with their hashes ----------
+// A hash list, not a download. A child compares its copies and can report "your
+// doomlint.mjs is from <commit>, the parent is at <commit>"; a proxied updater
+// can move many seeds at once. Nothing fetches executable code into a build
+// (james-gibson/le.gume#2).
+const GATE_FILES = [
+  'scripts/doomlint.mjs',
+  'scripts/contrast.mjs',
+  'scripts/a11y.mjs',
+  'scripts/overflow.mjs',
+  'scripts/rendered-extractability.mjs',
+  'scripts/verify-publish.mjs',
+]
+const gates = {}
+for (const path of GATE_FILES) {
+  gates[path] = createHash('sha256').update(await readFile(path)).digest('hex')
+}
+await writeFile(
+  join(DIST, 'seed.json'),
+  `${JSON.stringify(
+    {
+      site: `${SITE}/`,
+      commit,
+      built,
+      rules: { version: rulesVersion, count: RULES.length },
+      gates,
+    },
+    null,
+    2,
+  )}\n`,
   'utf8',
 )
 
@@ -271,6 +315,10 @@ const lines = [
   'result; there is no release step and nothing to upload. A local build is optional —',
   'it is the same command CI runs — so an agent that only needs the site published can',
   'skip it and read the workflow log instead.',
+  '',
+  'A child seed follows along from two generated files: /rules.md (the ids it defers to,',
+  'versioned by a digest of the rule lines) and /seed.json (the gate scripts it copied,',
+  'with their sha256 at this build). Compare them; do not hand-edit the copies.',
   '',
   'A copy of the site is not the only way to start one. Six files publish a small site:',
   'index.html, src/main.tsx, src/App.tsx, package.json (with homepage), vite.config.ts',
