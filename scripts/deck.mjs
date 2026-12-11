@@ -87,7 +87,7 @@ function renderBlocks(lines) {
 
 const raw = await readFile(SOURCE, 'utf8')
 const body = raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '')
-const title = /^title:\s*(.+)$/m.exec(raw)?.[1]?.replace(/^["']|["']$/g, '') ?? 'le.gume'
+const title = /^title:\s*(.+)$/m.exec(raw)?.[1]?.replace(/^["']|["']$/g, '') ?? NAME
 
 const slides = body
   .split(/\r?\n---\r?\n/)

@@ -17,7 +17,7 @@ export function DocPage({ page }: { page: Page }) {
 
   if (view === 'file') return <FileView page={page} />
 
-  const editUrl = `https://github.com/james-gibson/le.gume/edit/main/src/content/${page.path}.md`
+  const editUrl = `${__SITE_REPO__}/edit/main/src/content/${page.path}.md`
 
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-12 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,1fr)_220px]">

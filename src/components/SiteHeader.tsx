@@ -15,7 +15,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-line/80 bg-ink/85 backdrop-blur-md">
       <div className="mx-auto flex w-full max-w-6xl items-center gap-4 px-5 py-3 sm:px-8">
-        <NavLink to="/" className="group flex items-center gap-2.5" aria-label="le.gume — home">
+        <NavLink to="/" className="group flex items-center gap-2.5" aria-label={`${__SITE_NAME__} — home`}>
           <span className="relative grid h-7 w-7 place-items-center rounded-lg border border-line bg-surface">
             <span className="h-2 w-2 rounded-full bg-pulse" />
             <span className="absolute -right-0.5 -bottom-0.5 h-1.5 w-1.5 rounded-full bg-violet" />
@@ -47,7 +47,7 @@ export function SiteHeader() {
           <div className="hidden items-center gap-3 sm:flex">
             <MotionToggle />
             <a
-              href="https://github.com/james-gibson/le.gume"
+              href={__SITE_REPO__}
               target="_blank"
               rel="noreferrer noopener"
               className="shrink-0 rounded-lg border border-line px-2.5 py-1.5 text-xs text-muted transition-colors hover:border-pulse/50 hover:text-cream"

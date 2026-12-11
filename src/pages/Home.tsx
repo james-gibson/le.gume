@@ -12,7 +12,7 @@ import { MotionBeam, MotionReveal, MotionTicker, useMotion } from '../lib/motion
 import { usePageMeta } from '../lib/usePageMeta'
 
 const base = import.meta.env.BASE_URL
-const INSTALL = 'git clone https://github.com/james-gibson/le.gume my-site\ncd my-site && npm install && npm run dev'
+const INSTALL = `git clone ${__SITE_REPO__} my-site\ncd my-site && npm install && npm run dev`
 const HOUSE_PHRASES = [
   'project seeds',
   'nuts and bolts',

@@ -15,8 +15,9 @@
 import { execFileSync } from 'node:child_process'
 import { writeFile, mkdir, readdir, readFile, access, rm } from 'node:fs/promises'
 import { join, relative } from 'node:path'
-
-const SITE = 'https://james-gibson.github.io/le.gume'
+// Identity is derived once from package.json; a child seed renames itself by
+// changing `homepage`, not by patching this file (#3).
+import { NAME, REPO, SITE } from './site.mjs'
 const built = new Date().toISOString().slice(0, 10)
 const commit = (() => {
   try {
@@ -96,13 +97,13 @@ for (const file of await walk(CONTENT)) {
 
 const titleFor = (route) => {
   if (!route) return null
-  if (pageTitles.has(route)) return `${pageTitles.get(route)} · le.gume`
-  if (route === 'design') return 'Design · le.gume'
-  if (route === 'palette') return 'Colour · le.gume'
-  if (route === '404') return 'Not found · le.gume'
+  if (pageTitles.has(route)) return `${pageTitles.get(route)} · ${NAME}`
+  if (route === 'design') return `Design · ${NAME}`
+  if (route === 'palette') return `Colour · ${NAME}`
+  if (route === '404') return `Not found · ${NAME}`
   const section = route.split('/')[0]
   if (!route.includes('/') && section) {
-    return `${section.charAt(0).toUpperCase()}${section.slice(1)} · le.gume`
+    return `${section.charAt(0).toUpperCase()}${section.slice(1)} · ${NAME}`
   }
   return null
 }
@@ -147,7 +148,7 @@ await writeFile(
 )
 
 const catalog = {
-  name: 'le.gume',
+  name: NAME,
   url: `${SITE}/`,
   description:
     'A documentation site that documents itself: content model, routing, deploy and design system in one small stack.',
@@ -185,7 +186,7 @@ const rulesVersion = commit ?? built
 await writeFile(
   join(DIST, 'rules.md'),
   [
-    '# le.gume rules',
+    `# ${NAME} rules`,
     '',
     `version: ${rulesVersion}`,
     `source: ${SITE}/rules.md`,
@@ -254,13 +255,13 @@ for (const file of await walk(CONTENT)) {
 pages.sort((a, b) => a.section.localeCompare(b.section) || a.order - b.order || a.title.localeCompare(b.title))
 
 const lines = [
-  '# le.gume',
+  `# ${NAME}`,
   '',
   '> A documentation site that documents itself, and a starter for an open knowledge project.',
   '> Promotional and educational at once: the site is the argument, and the source is the proof.',
   '',
   `Live: ${SITE}/`,
-  'Repo: https://github.com/james-gibson/le.gume',
+  ...(REPO ? [`Repo: ${REPO}`] : []),
   'Stack: React 19, Vite, Tailwind CSS v4, fancy-ui (motion). Static output, no runtime services.',
   'Source of truth: src/content/<section>/<slug>.md — the file path is the URL.',
   '',
@@ -391,7 +392,7 @@ const feed = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<rss version="2.0">',
   '  <channel>',
-  '    <title>le.gume</title>',
+  `    <title>${NAME}</title>`,
   `    <link>${SITE}/</link>`,
   '    <description>A documentation site that documents itself.</description>',
   '    <language>en</language>',

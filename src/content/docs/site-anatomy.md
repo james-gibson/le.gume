@@ -2,7 +2,7 @@
 title: Site anatomy
 description: The file map behind the page you are reading, annotated.
 order: 4
-updated: 2026-11-11
+updated: 2026-12-11
 tags: reference, files
 seeds: starter, agent-operations
 ---
@@ -14,7 +14,8 @@ it is for, not what it is called.
 
 ```text
 index.html                  shell; %BASE_URL% keeps the favicon correct under /le.gume/
-vite.config.ts              base path (dev: '/', build: '/le.gume/'), react + tailwind plugins
+vite.config.ts              base + identity from package.json homepage, react + tailwind plugins
+scripts/site.mjs            the derived mount, origin, name and repo — read by every build script
 tsconfig.json               strict, bundler resolution, no emit
 src/main.tsx                Router basename from import.meta.env.BASE_URL
 src/App.tsx                 five routes: /, /design, /:section, /:section/:slug, *

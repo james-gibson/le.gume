@@ -9,7 +9,7 @@
  *
  * A shortcut is the isotope's address plus whatever slots are already bound:
  *
- *   https://james-gibson.github.io/le.gume/isotopes/cornichon/?every=weekly
+ *   <origin>/isotopes/cornichon/?every=weekly
  *
  * The empty values are the questions the agent asks. No resolver service: the
  * URL is the address, the page is the expansion.
@@ -33,7 +33,7 @@ export type Isotope = {
   presumes: string[]
 }
 
-export const SITE_ORIGIN = 'https://james-gibson.github.io/le.gume'
+export const SITE_ORIGIN = __SITE_ORIGIN__
 
 export const ISOTOPES: Isotope[] = [
   {

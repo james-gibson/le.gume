@@ -103,11 +103,17 @@ pre-rendered and crawlers see the same document everywhere. That is the trade th
 — if per-page HTML becomes a requirement, server-render each route at build time and hydrate.
 
 A project site is served from `https://<owner>.github.io/<repo>/`, not from the domain root.
-Two places must agree:
+The mount has **one** declaration — `package.json.homepage` — and the build derives everything
+else from it:
+
+```json
+// package.json
+"homepage": "https://james-gibson.github.io/le.gume/"
+```
 
 ```ts
-// vite.config.ts
-base: command === 'build' ? '/le.gume/' : '/'
+// vite.config.ts — base comes from the same value, never a second literal
+base: command === 'build' ? `${BASE}/` : '/'
 ```
 
 ```ts
@@ -115,8 +121,10 @@ base: command === 'build' ? '/le.gume/' : '/'
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
 ```
 
-If the first changes and the second does not, every link lands one directory too high and the
-first symptom is a blank page with a 200 response. Rename the repository and both lines change.
+A rename is one value, not a hunt through four scripts: the prerendered hrefs, sitemap, `llms.txt`
+headers, page titles, isotope shortcuts and the source links all read the derived identity
+(`scripts/site.mjs`). The publish guard still compares the built asset paths with `homepage`, so a
+half-done rename fails the build rather than landing every link one directory too high.
 
 ## Custom domain
 

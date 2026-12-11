@@ -79,8 +79,8 @@ if (!indexHtml.includes(`${expectedBase}assets/`)) {
   )
 }
 
-// The mount itself ("/le.gume") is legitimate — it is the home link. Anything
-// else must sit under it.
+// The mount itself is legitimate — it is the home link. Anything else must
+// sit under the mount package.json declares.
 const mount = expectedBase.replace(/\/$/, '')
 const rootRefs = [...indexHtml.matchAll(/(?:src|href)="(\/[^"]*)"/g)].map((m) => m[1])
 for (const ref of rootRefs) {
@@ -403,7 +403,7 @@ const tsSources = (
   await Promise.all(srcFiles.filter((f) => /\.(ts|tsx)$/.test(f)).map((f) => readText(f)))
 ).join('\n')
 
-const payloads = (tsSources.match(/Read https:\/\//g) ?? []).length
+const payloads = (tsSources.match(/Read [^'`\n]{0,120}?llms\.txt/g) ?? []).length
 if (payloads !== 1) {
   fail('agents', `found ${payloads} agent payload strings in src/ — there must be exactly one`)
 }
@@ -419,7 +419,9 @@ if (!footer.includes('<AgentCta')) {
 // AgentReady's essentials, checked because a claim in a page is worth what the
 // build enforces. Act is out of scope: this is a site to read, not a product to
 // transact through, so no MCP server or CLI is claimed.
-const ORIGIN = 'https://james-gibson.github.io/le.gume'
+// package.json homepage is the one declaration of the origin; a child seed
+// changes it and this check follows (#3). `pkg` is read at the base-path check.
+const ORIGIN = pkg.homepage.replace(/\/$/, '')
 
 const robots = await readText('dist/robots.txt').catch(() => '')
 if (!/^User-agent: \*/m.test(robots)) {

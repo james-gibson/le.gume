@@ -22,7 +22,7 @@ export function AgentCta() {
         </span>
         One door:{' '}
         <a
-          href="https://james-gibson.github.io/le.gume/llms.txt"
+          href={`${__SITE_ORIGIN__}/llms.txt`}
           className="font-mono text-muted underline decoration-line underline-offset-4 hover:text-cream"
         >
           /llms.txt

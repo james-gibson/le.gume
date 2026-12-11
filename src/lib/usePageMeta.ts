@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-const SITE = 'le.gume'
+const SITE = __SITE_NAME__
 
 export function usePageMeta(title?: string, description?: string) {
   useEffect(() => {

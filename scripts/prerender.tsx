@@ -16,8 +16,9 @@ import { renderToString } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom'
 import { App } from '../src/App'
 import { PAGES, SECTIONS } from '../src/lib/content'
-
-const BASE = '/le.gume'
+// The mount comes from package.json homepage; a child seed changes that one
+// value and every prerendered href follows (#3).
+import { BASE } from './site.mjs'
 const OUT = 'dist/.prerender'
 
 const routes = [

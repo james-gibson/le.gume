@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>le.gume — the hard parts, already handled</title>
+    <title>%SITE_NAME% — the hard parts, already handled</title>
     <meta
       name="description"
       content="A documentation site that documents itself: content model, routing, deploy and design system, in one small stack."
@@ -11,9 +11,9 @@
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0a0b09" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
-    <link rel="canonical" href="https://james-gibson.github.io/le.gume/" />
-    <link rel="alternate" type="application/rss+xml" title="le.gume" href="%BASE_URL%feed.xml" />
-    <meta property="og:title" content="le.gume" />
+    <link rel="canonical" href="%SITE_ORIGIN%/" />
+    <link rel="alternate" type="application/rss+xml" title="%SITE_NAME%" href="%BASE_URL%feed.xml" />
+    <meta property="og:title" content="%SITE_NAME%" />
     <meta property="og:description" content="Difficult things, made uneventful." />
     <meta property="og:type" content="website" />
     <link rel="ai-catalog" href="%BASE_URL%.well-known/ai-catalog.json" />
@@ -21,8 +21,8 @@
       {
         "@context": "https://schema.org",
         "@type": "WebSite",
-        "name": "le.gume",
-        "url": "https://james-gibson.github.io/le.gume/",
+        "name": "%SITE_NAME%",
+        "url": "%SITE_ORIGIN%/",
         "description": "A documentation site that documents itself: content model, routing, deploy and design system in one small stack.",
         "inLanguage": "en",
         "isAccessibleForFree": true,

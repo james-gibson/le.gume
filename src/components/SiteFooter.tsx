@@ -70,12 +70,12 @@ export function SiteFooter() {
         </p>
         <p className="font-mono">
           <a
-            href="https://github.com/james-gibson/le.gume"
+            href={__SITE_REPO__}
             target="_blank"
             rel="noreferrer noopener"
             className="hover:text-cream"
           >
-            james-gibson/le.gume
+            {__SITE_REPO__.replace(/^https?:\/\/github\.com\//, '')}
           </a>{' '}
           · AGPL-3.0 ·{' '}
           <Link to="/design#handoff" className="hover:text-cream">
