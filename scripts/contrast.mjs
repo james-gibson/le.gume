@@ -22,7 +22,7 @@
  *   3. two marks that touch clear 3:1 against each other, and text anchored
  *      inside a mark clears 4.5:1 against that mark (WCAG 1.4.11 and 1.4.3).
  */
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
 const channel = (value) => {
@@ -380,6 +380,23 @@ if (failures) {
   console.error(`\ncontrast: ${failures} finding(s) in ${sorted.length} distinct case(s) — the palette is a measurement, not an opinion`)
   process.exit(1)
 }
+
+// Publish the measurement, not only the log line: doomlint refuses a dark
+// scheme that ships no manifest naming a dark variant, so the contrast pass has
+// to leave the declared pairs where the next check can read them (#1).
+mkdirSync('dist', { recursive: true })
+writeFileSync(
+  'dist/contrast.json',
+  `${JSON.stringify(
+    {
+      modes: palette.modes ?? [],
+      pairs: palette.pairs.map((pair) => ({ fg: pair.fg, bg: pair.bg, min: pair.min })),
+      audited: { series: series.length, painted },
+    },
+    null,
+    2,
+  )}\n`,
+)
 
 console.log(
   `contrast: ${palette.pairs.length} declared pairs, ${series.length} series ink(s) and ${painted} painted element(s) pass` +

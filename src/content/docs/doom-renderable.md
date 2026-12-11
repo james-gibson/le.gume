@@ -2,7 +2,7 @@
 title: Runs in Doom
 description: A build-time conformance test against a 320×200, 256-colour renderer — what must survive the paint, what is waived on the record, and what the pass cannot see.
 order: 15
-updated: 2026-11-13
+updated: 2026-12-11
 tags: portability, testing, build
 seeds: agent-operations
 ---
@@ -38,7 +38,6 @@ decision with a reason, kept in `.doomignore` and reported on every run:
 
 | Rule | Why it is accepted |
 | --- | --- |
-| `DOOM-002` | dark mode is the design, not an accident |
 | `DOOM-004` | backdrop blur on the sticky header |
 | `DOOM-005` | blend modes in the motion effects |
 | `DOOM-006` | sticky header and fixed overlays |
@@ -51,6 +50,14 @@ decision with a reason, kept in `.doomignore` and reported on every run:
 Without the waivers the site scores **NUKAGE** — most of the frame is decoration a 256-colour
 renderer cannot draw. With them the score is the part that can be defended, and the waived list is
 what stops "we passed" from meaning "we hid the evidence".
+
+`DOOM-002` used to be on that list, described as "dark mode is the design, not an accident" — which
+was a waiver for the *attempt*, not for a failure: a site that ignored dark mode scored better than
+one that answered it badly. It is now conditional and unwaived. A stylesheet that answers
+`prefers-color-scheme: dark` must ship a contrast manifest naming a dark variant — `npm run build`
+writes `dist/contrast.json` from the declared pairs — and a dark scheme with no manifest is a
+finding. The absence of a measurement is the failure; the measurement itself is on the
+[colour page](/palette).
 
 One advisory finding is deliberately left unwaived: `DOOM-025`, a font size below the 10px glyph
 grid. It is cosmetic and it does not gate, but it is real, and waiving it would make the run look
@@ -66,7 +73,7 @@ score         = clamp(100 − Σ penalty, 0, 100)
 Weights: critical 10 (cap 30), high 5 (20), medium 2.5 (10), low 1 (5). Badges: 95+ **RUNS IN
 DOOM**, 80–94 **RUNS IN DOOM (hurt)**, 60–79 **NUKAGE**, below 60 **DOES NOT RUN**.
 
-At the time of writing the run is **98/100 — RUNS IN DOOM**, with one advisory and sixteen waived
+At the time of writing the run is **98/100 — RUNS IN DOOM**, with one advisory and fifteen waived
 findings.
 
 ## What it cannot see
@@ -122,8 +129,14 @@ npm run doom                        # the gate, as the build runs it
 node scripts/doomlint.mjs dist --verbose   # every rule, every waiver
 ```
 
-`--fail-on high` is what the build uses. Raising it to `critical` would let a broken image or a live
-canvas through; lowering it to `medium` would fail on the design system's own gradients.
+`--fail-on high` is what the build uses. The flag means what it says: every non-waived finding at
+that severity or worse fails the build, whatever the badge calls it. Raising it to `critical` would
+let a broken image or a live canvas through; lowering it to `medium` would fail on the unwaived
+`DOOM-025` font-size finding.
+
+`npm run doom:self-test` exercises the two claims that are easy to regress — that a dark scheme
+without a manifest fails `--fail-on medium`, and that `--fail-on low` fails a low rule — against
+fixtures, through the CLI, because the exit status is the contract.
 
 What the standard underneath is, and why the site is readable without JavaScript, is
 [Agent-ready, checked](/docs/agent-ready).
