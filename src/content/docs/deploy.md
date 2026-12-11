@@ -2,7 +2,7 @@
 title: Deploy
 description: GitHub Pages on push, the base-path trap, and how to roll back in one commit.
 order: 5
-updated: 2026-11-11
+updated: 2026-12-11
 tags: pages, ci, release
 seeds: starter
 ---
@@ -25,17 +25,18 @@ permissions:
 jobs:
   build:
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: '22', cache: npm }
       - run: npm ci
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with: { path: dist }
   deploy:
     environment: github-pages
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
 ```
 
 Three properties of this shape are worth keeping:
@@ -43,6 +44,42 @@ Three properties of this shape are worth keeping:
 - `npm ci` and the lockfile: the build you get is the build that was tested.
 - The guard runs inside `npm run build`, so a failure stops the deploy rather than the reader.
 - One artifact, one environment. There is no `gh-pages` branch to reconcile.
+
+The versions are not incidental. A step pinned to an action major whose runtime
+GitHub has retired still runs — with a warning, until it stops — so the guard
+refuses one below the current floor (RULES-10). It reads this page too: every
+`actions/*@vN` literal in `src/content/` must meet the same floor as the
+workflow, because the example a child seed copies is the example that has to
+work.
+
+## Running level with the rules
+
+A child seed vendors this repository's `upstream/rules.md` and defers to it
+until it records an override. The vendored copy goes stale on its own, and the
+cycle that notices is the release, not the build: a deploy that would publish
+against an older rule list should refuse before it publishes.
+
+In the child's deploy workflow, before the build:
+
+```yaml
+- run: npm ci
+- run: npm run rules     # sync-upstream.mjs --check: compares rule lines, writes nothing
+- run: npm run build
+```
+
+A moved rule exits non-zero and names it:
+
+```text
+rules: vendored 1111111, published 29d863e — this seed is behind
+rules:   + RULES-08 A child seed defers to these rules until it records a local override, with a reason.
+rules: run `npm run sync`, review the diff in upstream/rules.md, commit it, and rebuild
+```
+
+The repair is `npm run sync`, a review of the diff, a commit, and a rebuild —
+one commit, not a rollback. It is deliberately **not** inside `npm run build`:
+the build has to be reproducible from the checkout alone, so the rule arrives as
+a commit rather than as a network read in the middle of a build. The catch-up
+lives in the release, which is the cycle that actually publishes.
 
 ## Deep links are pages, not fallbacks
 

@@ -533,6 +533,20 @@ for (const name of workflowFiles) {
   }
 }
 
+// --- 18b. the pages cannot teach an action major the workflow refuses ------
+// The deploy page is the example a child seed copies. A snippet behind the
+// floor is the same failure one step removed: the child follows the parent's
+// page, and its own RULES-10 check refuses the workflow it was handed.
+for (const file of contentFiles) {
+  const text = await readText(file)
+  for (const match of text.matchAll(/uses:\s*actions\/([a-z0-9-]+)@v(\d+)/g)) {
+    const minimum = NODE_LTS_ACTION_MAJORS[match[1]]
+    if (minimum && Number(match[2]) < minimum) {
+      fail('workflow', `${file}: actions/${match[1]}@v${match[2]} teaches an action the deploy must refuse; use v${minimum} or later (RULES-10)`)
+    }
+  }
+}
+
 // --- 17. size sanity ------------------------------------------------------
 const total = (await Promise.all(files.map(async (f) => (await stat(f)).size))).reduce(
   (a, b) => a + b,
