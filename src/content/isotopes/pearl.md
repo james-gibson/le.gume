@@ -2,7 +2,7 @@
 title: Pearl — recompute a 42i position from one reading
 description: One request, two anchors, and the rotation between them; the invariant is 42√2, and the tool says whether the reading is uniform.
 order: 4
-updated: 2026-12-29
+updated: 2026-12-28
 slots: anchor, probe, charges
 presumes: go-1.23, isotope-repo, stdin-json, no-network, no-write
 tags: isotope, 42i, trust, rotation
