@@ -26,9 +26,9 @@ constant. The tool reports `uniform` and `matches_invariant` beside the numbers,
 its command is visibly incomplete.
 
 It does not prove anything about the Riemann hypothesis. The coordinate is the part that runs;
-42i's own ledger target remains conditional/unproved, while a separate source-built upstream
-witness claim now records the Riemann theorem. [The coordinate page](/docs/42i) keeps the two
-apart.
+the 42i ledger target is proved by importing a separate source-built upstream witness claim through
+the checked bridge, and the ledger records that provenance. [The coordinate page](/docs/42i) keeps
+the two apart.
 
 ## The parts
 
@@ -104,8 +104,8 @@ Then:
 3. Check `uniform` and `matches_invariant`. If either is false, stop and report the input,
    not an interpretation.
 4. Do not infer a theorem from the output. If the claim is about the Riemann hypothesis,
-   hand it to /docs/42i and report what the 42i ledger still lists as open: its own target and
-   formal connection, not whether an upstream witness claim exists.
+   hand it to /docs/42i and report the ledger's recorded provenance: the target is proved there
+   via the imported source-built witness bridge, not by this coordinate.
 Report: the request used, the two frames, the invariant, and which anchor you treated as nominal.
 ```
 
