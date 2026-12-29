@@ -2,7 +2,7 @@
 title: Pearl — recompute a 42i position from one reading
 description: One request, two anchors, and the rotation between them; the invariant is 42√2, and the tool says whether the reading is uniform.
 order: 4
-updated: 2026-12-05
+updated: 2026-12-29
 slots: anchor, probe, charges
 presumes: go-1.23, isotope-repo, stdin-json, no-network, no-write
 tags: isotope, 42i, trust, rotation
@@ -25,8 +25,10 @@ are projected in one run; the rotation between them is the invariant `42 − 42i
 constant. The tool reports `uniform` and `matches_invariant` beside the numbers, so a record without
 its command is visibly incomplete.
 
-It does not prove anything about the Riemann hypothesis. The coordinate is the part that runs; the
-proof is the part that is open. [The coordinate page](/docs/42i) keeps the two apart.
+It does not prove anything about the Riemann hypothesis. The coordinate is the part that runs;
+42i's own ledger target remains conditional/unproved, while a separate source-built upstream
+witness claim now records the Riemann theorem. [The coordinate page](/docs/42i) keeps the two
+apart.
 
 ## The parts
 
@@ -102,7 +104,8 @@ Then:
 3. Check `uniform` and `matches_invariant`. If either is false, stop and report the input,
    not an interpretation.
 4. Do not infer a theorem from the output. If the claim is about the Riemann hypothesis,
-   hand it to /docs/42i and report what is still open.
+   hand it to /docs/42i and report what the 42i ledger still lists as open: its own target and
+   formal connection, not whether an upstream witness claim exists.
 Report: the request used, the two frames, the invariant, and which anchor you treated as nominal.
 ```
 
